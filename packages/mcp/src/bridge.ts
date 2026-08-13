@@ -35,12 +35,19 @@ export interface BridgeConfig {
 }
 
 /** Memory tools that take a `namespace` argument. `memwal_remember`,
- * `memwal_recall`, and `memwal_analyze` treat it as optional; `memwal_restore`
- * requires it (its upstream schema still lists `namespace` as required, so
- * agents normally pass one — but a configured default is filled in if the
- * agent calls it without). */
+ * `memwal_remember_bulk`, `memwal_recall`, and `memwal_analyze` treat it as
+ * optional; `memwal_restore` requires it (its upstream schema still lists
+ * `namespace` as required, so agents normally pass one — but a configured
+ * default is filled in if the agent calls it without).
+ *
+ * `memwal_remember_bulk` MUST be listed here: its relayer-side schema accepts
+ * an optional `namespace` that applies to every fact in the batch. Omitting it
+ * meant `--namespace work` was silently dropped on the bulk write path while
+ * still being injected into `memwal_recall`, so batched facts landed in the
+ * relayer's "default" namespace and then could not be recalled from "work". */
 const NAMESPACE_TOOLS = new Set([
     "memwal_remember",
+    "memwal_remember_bulk",
     "memwal_recall",
     "memwal_analyze",
     "memwal_restore",
